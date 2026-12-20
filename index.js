@@ -248,9 +248,8 @@
         });
     }
 
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', buildUI);
-    } else {
+    jQuery(() => {
         buildUI();
-    }
+        setTimeout(buildUI, 1500);
+    });
 })();
