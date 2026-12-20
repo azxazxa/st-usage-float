@@ -105,6 +105,46 @@
         }
     }
 
+    // 아이콘 옆(또는 바로 아래/위)에 패널 배치 + 화면 밖 이탈 방지
+    function positionPanelNearFab(fab, panel) {
+        try {
+            const margin = 10;
+            const gap = 8;
+            const fabRect = fab.getBoundingClientRect();
+            const panelWidth = panel.offsetWidth || Math.min(300, window.innerWidth - margin * 2);
+            const panelHeight = panel.offsetHeight || 260;
+
+            let left;
+            let top;
+
+            // 1) 오른쪽에 공간이 있으면 오른쪽 옆
+            if (fabRect.right + gap + panelWidth <= window.innerWidth - margin) {
+                left = fabRect.right + gap;
+                top = fabRect.top;
+            }
+            // 2) 왼쪽에 공간이 있으면 왼쪽 옆
+            else if (fabRect.left - gap - panelWidth >= margin) {
+                left = fabRect.left - gap - panelWidth;
+                top = fabRect.top;
+            }
+            // 3) 모바일처럼 좌우가 좁으면 아이콘 바로 아래(또는 위)
+            else {
+                left = Math.min(window.innerWidth - panelWidth - margin, Math.max(margin, fabRect.left));
+                if (fabRect.bottom + gap + panelHeight <= window.innerHeight - margin) {
+                    top = fabRect.bottom + gap;
+                } else {
+                    top = fabRect.top - gap - panelHeight;
+                }
+            }
+
+            left = Math.min(window.innerWidth - panelWidth - margin, Math.max(margin, left));
+            top = Math.min(window.innerHeight - panelHeight - margin, Math.max(margin, top));
+
+            panel.style.left = `${Math.round(left)}px`;
+            panel.style.top = `${Math.round(top)}px`;
+        } catch {}
+    }
+
     function buildUI() {
         try {
             if (!document.body || document.getElementById('uf-fab')) return;
@@ -196,6 +236,9 @@
                 fab.style.bottom = 'auto';
                 fab.style.left = `${newLeft}px`;
                 fab.style.top = `${newTop}px`;
+                if (panel.classList.contains('uf-open')) {
+                    positionPanelNearFab(fab, panel);
+                }
             });
 
             fab.addEventListener('pointerup', () => {
@@ -206,11 +249,18 @@
                 if (!moved) {
                     const isOpen = panel.classList.toggle('uf-open');
                     if (isOpen) {
+                        positionPanelNearFab(fab, panel);
                         const s = loadSettings();
                         document.getElementById('uf-jev-note').textContent = s.jevBalanceNote || '-';
                         document.getElementById('uf-jev-link').href = s.jevConsoleUrl || 'https://console.typesafe.ai';
                         fetchNanoGptUsage(s);
                     }
+                }
+            });
+
+            window.addEventListener('resize', () => {
+                if (panel.classList.contains('uf-open')) {
+                    positionPanelNearFab(fab, panel);
                 }
             });
 
@@ -229,6 +279,9 @@
                 }
                 mainView.style.display = showSettings ? 'none' : 'block';
                 setView.style.display = showSettings ? 'block' : 'none';
+                if (panel.classList.contains('uf-open')) {
+                    positionPanelNearFab(fab, panel);
+                }
             });
             document.getElementById('uf-btn-save').addEventListener('click', () => {
                 const s = {
@@ -243,6 +296,9 @@
                 document.getElementById('uf-view-settings').style.display = 'none';
                 document.getElementById('uf-view-main').style.display = 'block';
                 fetchNanoGptUsage(s);
+                if (panel.classList.contains('uf-open')) {
+                    positionPanelNearFab(fab, panel);
+                }
             });
         } catch (err) {
             console.error('[usage-float] buildUI error:', err);
