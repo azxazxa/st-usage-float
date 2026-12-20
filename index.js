@@ -1,6 +1,6 @@
 (() => {
     const STORAGE_KEY = 'uf_settings_v1';
-    const POS_KEY = 'uf_fab_pos_v1';
+    const POS_KEY = 'uf_fab_pos_v2';
 
     function loadSettings() {
         try {
@@ -108,15 +108,24 @@
         fab.title = '사용량 보기';
         fab.textContent = '📊';
 
+        // 예전 꼬인 위치 키 삭제 + 새 키 기준으로 기본 위치 (20, 120) 및 최상위 레이어 고정
+        localStorage.removeItem('uf_fab_pos_v1');
+        fab.style.setProperty('right', 'auto', 'important');
+        fab.style.setProperty('bottom', 'auto', 'important');
+        fab.style.setProperty('z-index', '2147483647', 'important');
+
         try {
             const pos = JSON.parse(localStorage.getItem(POS_KEY));
-            if (pos && typeof pos.left === 'number' && typeof pos.top === 'number') {
-                fab.style.right = 'auto';
-                fab.style.bottom = 'auto';
-                fab.style.left = `${Math.min(window.innerWidth - 52, Math.max(8, pos.left))}px`;
-                fab.style.top = `${Math.min(window.innerHeight - 52, Math.max(8, pos.top))}px`;
-            }
-        } catch {}
+            const left = pos && typeof pos.left === 'number' ? pos.left : 20;
+            const top = pos && typeof pos.top === 'number' ? pos.top : 120;
+            const safeLeft = Math.min(window.innerWidth - 52, Math.max(8, left));
+            const safeTop = Math.min(window.innerHeight - 52, Math.max(8, top));
+            fab.style.setProperty('left', `${safeLeft}px`, 'important');
+            fab.style.setProperty('top', `${safeTop}px`, 'important');
+        } catch {
+            fab.style.setProperty('left', '20px', 'important');
+            fab.style.setProperty('top', '120px', 'important');
+        }
 
         document.body.appendChild(fab);
 
@@ -192,10 +201,10 @@
             if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
             const newLeft = Math.min(window.innerWidth - 52, Math.max(8, origLeft + dx));
             const newTop = Math.min(window.innerHeight - 52, Math.max(8, origTop + dy));
-            fab.style.right = 'auto';
-            fab.style.bottom = 'auto';
-            fab.style.left = `${newLeft}px`;
-            fab.style.top = `${newTop}px`;
+            fab.style.setProperty('right', 'auto', 'important');
+            fab.style.setProperty('bottom', 'auto', 'important');
+            fab.style.setProperty('left', `${newLeft}px`, 'important');
+            fab.style.setProperty('top', `${newTop}px`, 'important');
         });
 
         fab.addEventListener('pointerup', () => {
