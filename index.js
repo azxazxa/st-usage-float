@@ -100,6 +100,39 @@
         }
     }
 
+    function positionPanelNearFab(fab, panel) {
+        const margin = 12;
+        const fabRect = fab.getBoundingClientRect();
+        const panelWidth = Math.min(320, window.innerWidth - margin * 2);
+        panel.style.width = `${panelWidth}px`;
+
+        const wasHidden = !panel.classList.contains('uf-open');
+        if (wasHidden) {
+            panel.style.visibility = 'hidden';
+            panel.style.display = 'block';
+        }
+        const panelHeight = panel.offsetHeight || 260;
+        if (wasHidden) {
+            panel.style.display = '';
+            panel.style.visibility = '';
+        }
+
+        let left = fabRect.left;
+        if (left + panelWidth > window.innerWidth - margin) {
+            left = fabRect.right - panelWidth;
+        }
+        left = Math.min(window.innerWidth - panelWidth - margin, Math.max(margin, left));
+
+        let top = fabRect.bottom + 8;
+        if (top + panelHeight > window.innerHeight - margin) {
+            top = fabRect.top - panelHeight - 8;
+        }
+        top = Math.min(window.innerHeight - panelHeight - margin, Math.max(margin, top));
+
+        panel.style.setProperty('left', `${Math.round(left)}px`, 'important');
+        panel.style.setProperty('top', `${Math.round(top)}px`, 'important');
+    }
+
     function buildUI() {
         if (document.getElementById('uf-fab')) return;
 
@@ -108,7 +141,6 @@
         fab.title = '사용량 보기';
         fab.textContent = '📊';
 
-        // 예전 꼬인 위치 키 삭제 + 새 키 기준으로 기본 위치 (20, 120) 및 최상위 레이어 고정
         localStorage.removeItem('uf_fab_pos_v1');
         fab.style.setProperty('right', 'auto', 'important');
         fab.style.setProperty('bottom', 'auto', 'important');
@@ -186,6 +218,7 @@
         fab.addEventListener('pointerdown', (e) => {
             dragging = true;
             moved = false;
+            fab.classList.add('uf-active');
             const rect = fab.getBoundingClientRect();
             startX = e.clientX;
             startY = e.clientY;
@@ -205,16 +238,22 @@
             fab.style.setProperty('bottom', 'auto', 'important');
             fab.style.setProperty('left', `${newLeft}px`, 'important');
             fab.style.setProperty('top', `${newTop}px`, 'important');
+            if (panel.classList.contains('uf-open')) {
+                positionPanelNearFab(fab, panel);
+            }
         });
 
         fab.addEventListener('pointerup', () => {
             if (!dragging) return;
             dragging = false;
+            fab.classList.remove('uf-active');
             const rect = fab.getBoundingClientRect();
             localStorage.setItem(POS_KEY, JSON.stringify({ left: rect.left, top: rect.top }));
             if (!moved) {
                 const isOpen = panel.classList.toggle('uf-open');
+                fab.classList.toggle('uf-active', isOpen);
                 if (isOpen) {
+                    positionPanelNearFab(fab, panel);
                     const s = loadSettings();
                     document.getElementById('uf-jev-note').textContent = s.jevBalanceNote || '-';
                     document.getElementById('uf-jev-link').href = s.jevConsoleUrl || 'https://console.typesafe.ai';
@@ -223,7 +262,21 @@
             }
         });
 
-        document.getElementById('uf-btn-close').addEventListener('click', () => panel.classList.remove('uf-open'));
+        fab.addEventListener('pointercancel', () => {
+            dragging = false;
+            fab.classList.remove('uf-active');
+        });
+
+        window.addEventListener('resize', () => {
+            if (panel.classList.contains('uf-open')) {
+                positionPanelNearFab(fab, panel);
+            }
+        });
+
+        document.getElementById('uf-btn-close').addEventListener('click', () => {
+            panel.classList.remove('uf-open');
+            fab.classList.remove('uf-active');
+        });
         document.getElementById('uf-btn-refresh').addEventListener('click', () => fetchNanoGptUsage(loadSettings()));
 
         document.getElementById('uf-btn-settings').addEventListener('click', () => {
@@ -239,6 +292,9 @@
             }
             mainView.style.display = showSettings ? 'none' : 'block';
             setView.style.display = showSettings ? 'block' : 'none';
+            if (panel.classList.contains('uf-open')) {
+                positionPanelNearFab(fab, panel);
+            }
         });
 
         document.getElementById('uf-btn-save').addEventListener('click', () => {
@@ -248,17 +304,3 @@
                 jevBalanceNote: document.getElementById('uf-in-jevnote').value.trim(),
                 jevConsoleUrl: document.getElementById('uf-in-jevurl').value.trim() || 'https://console.typesafe.ai',
             };
-            saveSettings(s);
-            document.getElementById('uf-jev-note').textContent = s.jevBalanceNote || '-';
-            document.getElementById('uf-jev-link').href = s.jevConsoleUrl;
-            document.getElementById('uf-view-settings').style.display = 'none';
-            document.getElementById('uf-view-main').style.display = 'block';
-            fetchNanoGptUsage(s);
-        });
-    }
-
-    jQuery(() => {
-        buildUI();
-        setTimeout(buildUI, 1500);
-    });
-})();
