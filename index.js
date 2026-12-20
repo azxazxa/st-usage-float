@@ -11,12 +11,19 @@
                 jevConsoleUrl: 'https://console.typesafe.ai',
             };
         } catch {
-            return { nanoKey: '', nanoMode: 'management', jevBalanceNote: '', jevConsoleUrl: 'https://console.typesafe.ai' };
+            return {
+                nanoKey: '',
+                nanoMode: 'management',
+                jevBalanceNote: '',
+                jevConsoleUrl: 'https://console.typesafe.ai',
+            };
         }
     }
 
     function saveSettings(s) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+        } catch {}
     }
 
     function formatTokens(n) {
@@ -58,6 +65,7 @@
 
     async function fetchNanoGptUsage(settings) {
         const container = document.getElementById('uf-nano-body');
+        if (!container) return;
         if (!settings.nanoKey) {
             container.innerHTML = `<div class="uf-muted">⚙️ 설정에서 NanoGPT 키(Usage only 토큰 권장)를 입력해줘.</div>`;
             return;
@@ -72,14 +80,7 @@
             const res = await fetch(url, {
                 method: 'GET',
                 headers: {
-                    'Authorization': `Bearer ${settings.nanoKey}`,
-                    'x-api-key': settings.nanoKey,
-                },
-            });
-
-            if (!res.ok) {
-                throw new Error(`HTTP ${res.status}`);
-            }
+                    'Authorization': `Bearer ${settings.nanoKey}`, 'x-api-key': settings.nanoKey, }, }); if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
             const data = await res.json();
             const limits = data.limits || {};
@@ -92,215 +93,52 @@
             if (limits.tokens) html += renderBar('전체 토큰 한도', limits.tokens);
 
             if (!limits.dailyInputTokens && !limits.weeklyInputTokens && !limits.dailyImages && !limits.tokens) {
-                html += `<div class="uf-muted">표시할 구독 한도 정보가 없어. 응답 구조를 확인해줘.</div>`;
+                html += `<div class="uf-muted">표시할 구독 한도 정보가 없어.</div>`;
             }
             container.innerHTML = html;
         } catch (err) {
-            container.innerHTML = `<div class="uf-muted" style="color:#ff8a8a;">조회 실패: ${err.message}<br>CORS 차단이면 실리태번 서버 프록시가 필요해.</div>`;
+            container.innerHTML = `<div class="uf-muted" style="color:#ff8a8a;">조회 실패: ${err.message}</div>`;
         }
-    }
-
-    function positionPanelNearFab(fab, panel) {
-        const margin = 12;
-        const fabRect = fab.getBoundingClientRect();
-        const panelWidth = Math.min(320, window.innerWidth - margin * 2);
-        panel.style.width = `${panelWidth}px`;
-
-        const wasHidden = !panel.classList.contains('uf-open');
-        if (wasHidden) {
-            panel.style.visibility = 'hidden';
-            panel.style.display = 'block';
-        }
-        const panelHeight = panel.offsetHeight || 260;
-        if (wasHidden) {
-            panel.style.display = '';
-            panel.style.visibility = '';
-        }
-
-        let left = fabRect.left;
-        if (left + panelWidth > window.innerWidth - margin) {
-            left = fabRect.right - panelWidth;
-        }
-        left = Math.min(window.innerWidth - panelWidth - margin, Math.max(margin, left));
-
-        let top = fabRect.bottom + 8;
-        if (top + panelHeight > window.innerHeight - margin) {
-            top = fabRect.top - panelHeight - 8;
-        }
-        top = Math.min(window.innerHeight - panelHeight - margin, Math.max(margin, top));
-
-        panel.style.setProperty('left', `${Math.round(left)}px`, 'important');
-        panel.style.setProperty('top', `${Math.round(top)}px`, 'important');
     }
 
     function buildUI() {
-        if (document.getElementById('uf-fab')) return;
-
-        const fab = document.createElement('div');
-        fab.id = 'uf-fab';
-        fab.title = '사용량 보기';
-        fab.textContent = '📊';
-
-        localStorage.removeItem('uf_fab_pos_v1');
-        fab.style.setProperty('right', 'auto', 'important');
-        fab.style.setProperty('bottom', 'auto', 'important');
-        fab.style.setProperty('z-index', '2147483647', 'important');
-
         try {
-            const pos = JSON.parse(localStorage.getItem(POS_KEY));
-            const left = pos && typeof pos.left === 'number' ? pos.left : 20;
-            const top = pos && typeof pos.top === 'number' ? pos.top : 120;
-            const safeLeft = Math.min(window.innerWidth - 52, Math.max(8, left));
-            const safeTop = Math.min(window.innerHeight - 52, Math.max(8, top));
-            fab.style.setProperty('left', `${safeLeft}px`, 'important');
-            fab.style.setProperty('top', `${safeTop}px`, 'important');
-        } catch {
-            fab.style.setProperty('left', '20px', 'important');
-            fab.style.setProperty('top', '120px', 'important');
-        }
+            if (!document.body || document.getElementById('uf-fab')) return;
 
-        document.body.appendChild(fab);
+            try { localStorage.removeItem('uf_fab_pos_v1'); } catch {}
 
-        const panel = document.createElement('div');
-        panel.id = 'uf-panel';
-        panel.innerHTML = `
-            <div class="uf-header">
-                <span>사용량 대시보드</span>
-                <div class="uf-header-btns">
-                    <button class="uf-icon-btn" id="uf-btn-refresh" title="새로고침">🔄</button>
-                    <button class="uf-icon-btn" id="uf-btn-settings" title="설정">⚙️</button>
-                    <button class="uf-icon-btn" id="uf-btn-close" title="닫기">✕</button>
-                </div>
-            </div>
+            const fab = document.createElement('div');
+            fab.id = 'uf-fab';
+            fab.title = '사용량 보기';
+            fab.textContent = '📊';
 
-            <div id="uf-view-main">
-                <div class="uf-section">
-                    <div class="uf-section-title">
-                        <span>NanoGPT (구독)</span>
-                    </div>
-                    <div id="uf-nano-body"><div class="uf-muted">새로고침을 눌러 조회해줘.</div></div>
-                </div>
-
-                <div class="uf-section" style="margin-bottom:0;">
-                    <div class="uf-section-title">
-                        <span>Jev (TypeSafe 공식)</span>
-                    </div>
-                    <div class="uf-row">
-                        <span>메모 잔액</span>
-                        <span id="uf-jev-note">-</span>
-                    </div>
-                    <a class="uf-link-btn" id="uf-jev-link" href="https://console.typesafe.ai" target="_blank" rel="noopener">공식 콘솔에서 확인하기 ↗</a>
-                </div>
-            </div>
-
-            <div id="uf-view-settings" style="display:none;">
-                <div class="uf-section" style="margin-bottom:0;">
-                    <div class="uf-muted">NanoGPT 키 (Usage only 토큰 권장)</div>
-                    <input class="uf-input" id="uf-in-nanokey" type="password" placeholder="API 키 또는 Management 토큰" />
-                    <select class="uf-input" id="uf-in-nanomode">
-                        <option value="management">Management 토큰 (Usage only)</option>
-                        <option value="inference">일반 Inference API 키</option>
-                    </select>
-                    <div class="uf-muted" style="margin-top:10px;">Jev 잔액 메모 (선택)</div>
-                    <input class="uf-input" id="uf-in-jevnote" type="text" placeholder="예: $4.20" />
-                    <div class="uf-muted" style="margin-top:10px;">Jev 콘솔 URL</div>
-                    <input class="uf-input" id="uf-in-jevurl" type="text" placeholder="https://console.typesafe.ai" />
-                    <button class="uf-btn" id="uf-btn-save">저장하고 조회</button>
-                </div>
-            </div>
-        `;
-        document.body.appendChild(panel);
-
-        let dragging = false;
-        let moved = false;
-        let startX = 0, startY = 0, origLeft = 0, origTop = 0;
-
-        fab.addEventListener('pointerdown', (e) => {
-            dragging = true;
-            moved = false;
-            fab.classList.add('uf-active');
-            const rect = fab.getBoundingClientRect();
-            startX = e.clientX;
-            startY = e.clientY;
-            origLeft = rect.left;
-            origTop = rect.top;
-            fab.setPointerCapture(e.pointerId);
-        });
-
-        fab.addEventListener('pointermove', (e) => {
-            if (!dragging) return;
-            const dx = e.clientX - startX;
-            const dy = e.clientY - startY;
-            if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
-            const newLeft = Math.min(window.innerWidth - 52, Math.max(8, origLeft + dx));
-            const newTop = Math.min(window.innerHeight - 52, Math.max(8, origTop + dy));
-            fab.style.setProperty('right', 'auto', 'important');
-            fab.style.setProperty('bottom', 'auto', 'important');
-            fab.style.setProperty('left', `${newLeft}px`, 'important');
-            fab.style.setProperty('top', `${newTop}px`, 'important');
-            if (panel.classList.contains('uf-open')) {
-                positionPanelNearFab(fab, panel);
-            }
-        });
-
-        fab.addEventListener('pointerup', () => {
-            if (!dragging) return;
-            dragging = false;
-            fab.classList.remove('uf-active');
-            const rect = fab.getBoundingClientRect();
-            localStorage.setItem(POS_KEY, JSON.stringify({ left: rect.left, top: rect.top }));
-            if (!moved) {
-                const isOpen = panel.classList.toggle('uf-open');
-                fab.classList.toggle('uf-active', isOpen);
-                if (isOpen) {
-                    positionPanelNearFab(fab, panel);
-                    const s = loadSettings();
-                    document.getElementById('uf-jev-note').textContent = s.jevBalanceNote || '-';
-                    document.getElementById('uf-jev-link').href = s.jevConsoleUrl || 'https://console.typesafe.ai';
-                    fetchNanoGptUsage(s);
+            try {
+                const pos = JSON.parse(localStorage.getItem(POS_KEY) || 'null');
+                if (pos && typeof pos.left === 'number' && typeof pos.top === 'number') {
+                    const left = Math.min(window.innerWidth - 52, Math.max(8, pos.left));
+                    const top = Math.min(window.innerHeight - 52, Math.max(8, pos.top));
+                    fab.style.right = 'auto';
+                    fab.style.bottom = 'auto';
+                    fab.style.left = `${left}px`; fab.style.top = `${top}px`;
                 }
-            }
-        });
+            } catch {}
 
-        fab.addEventListener('pointercancel', () => {
-            dragging = false;
-            fab.classList.remove('uf-active');
-        });
+            document.body.appendChild(fab);
 
-        window.addEventListener('resize', () => {
-            if (panel.classList.contains('uf-open')) {
-                positionPanelNearFab(fab, panel);
-            }
-        });
-
-        document.getElementById('uf-btn-close').addEventListener('click', () => {
-            panel.classList.remove('uf-open');
-            fab.classList.remove('uf-active');
-        });
-        document.getElementById('uf-btn-refresh').addEventListener('click', () => fetchNanoGptUsage(loadSettings()));
-
-        document.getElementById('uf-btn-settings').addEventListener('click', () => {
-            const mainView = document.getElementById('uf-view-main');
-            const setView = document.getElementById('uf-view-settings');
-            const showSettings = setView.style.display === 'none';
-            if (showSettings) {
-                const s = loadSettings();
-                document.getElementById('uf-in-nanokey').value = s.nanoKey || '';
-                document.getElementById('uf-in-nanomode').value = s.nanoMode || 'management';
-                document.getElementById('uf-in-jevnote').value = s.jevBalanceNote || '';
-                document.getElementById('uf-in-jevurl').value = s.jevConsoleUrl || 'https://console.typesafe.ai';
-            }
-            mainView.style.display = showSettings ? 'none' : 'block';
-            setView.style.display = showSettings ? 'block' : 'none';
-            if (panel.classList.contains('uf-open')) {
-                positionPanelNearFab(fab, panel);
-            }
-        });
-
-        document.getElementById('uf-btn-save').addEventListener('click', () => {
-            const s = {
-                nanoKey: document.getElementById('uf-in-nanokey').value.trim(),
-                nanoMode: document.getElementById('uf-in-nanomode').value,
-                jevBalanceNote: document.getElementById('uf-in-jevnote').value.trim(),
-                jevConsoleUrl: document.getElementById('uf-in-jevurl').value.trim() || 'https://console.typesafe.ai',
-            };
+            const panel = document.createElement('div');
+            panel.id = 'uf-panel';
+            panel.innerHTML = `
+                <div class="uf-header">
+                    <span>사용량 대시보드</span>
+                    <div class="uf-header-btns">
+                        <button class="uf-icon-btn" id="uf-btn-refresh" title="새로고침">🔄</button>
+                        <button class="uf-icon-btn" id="uf-btn-settings" title="설정">⚙️</button>
+                        <button class="uf-icon-btn" id="uf-btn-close" title="닫기">✕</button>
+                    </div>
+                </div>
+                <div id="uf-view-main">
+                    <div class="uf-section">
+                        <div class="uf-section-title"><span>NanoGPT (구독)</span></div>
+                        <div id="uf-nano-body"><div class="uf-muted">새로고침을 눌러 조회해줘.</div></div>
+                    </div>
+                    <div class="uf-section" style="margin-bottom:0
