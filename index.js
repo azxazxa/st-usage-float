@@ -87,7 +87,10 @@
                 },
             });
 
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            if (!res.ok) {
+    const errText = await res.text().catch(() => '');
+    throw new Error(`HTTP ${res.status}: ${errText}`);
+}
 
             const data = await res.json();
             const limits = data.limits || {};
