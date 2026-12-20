@@ -87,9 +87,6 @@
                 },
             });
 
-            if (res.status === 404) {
-                throw new Error('프록시가 꺼져있음 (config.yaml에서 enableCorsProxy: true 필요)');
-            }
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
             const data = await res.json();
