@@ -72,9 +72,12 @@
         }
         container.innerHTML = `<div class="uf-muted">불러오는 중...</div>`;
 
-        const url = settings.nanoMode === 'management'
+        const targetUrl = settings.nanoMode === 'management'
             ? 'https://api.nano-gpt.com/api/management/v1/subscription/usage'
             : 'https://api.nano-gpt.com/api/subscription/v1/usage';
+
+        // 실리태번 내장 CORS 프록시(/proxy/) 경유
+        const url = `/proxy/${encodeURIComponent(targetUrl)}`;
 
         try {
             const res = await fetch(url, {
@@ -84,6 +87,10 @@
                     'x-api-key': settings.nanoKey,
                 },
             });
+
+            if (res.status === 404) {
+                throw new Error('프록시가 꺼져있음 (config.yaml에서 enableCorsProxy: true 필요)');
+            }
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
             const data = await res.json();
