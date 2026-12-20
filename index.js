@@ -72,9 +72,7 @@
         }
         container.innerHTML = `<div class="uf-muted">불러오는 중...</div>`;
 
-        const targetUrl = settings.nanoMode === 'management'
-    ? 'https://nano-gpt.com/api/management/v1/subscription/usage'
-    : 'https://nano-gpt.com/api/subscription/v1/usage';
+        const targetUrl = 'https://nano-gpt.com/api/subscription/v1/usage';
 
         // 실리태번 내장 CORS 프록시(/proxy/) 경유
         const url = `/proxy/${targetUrl}`;
