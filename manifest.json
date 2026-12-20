@@ -1,0 +1,11 @@
+{
+    "display_name": "Usage Float (NanoGPT & Jev)",
+    "loading_order": 100,
+    "requires": [],
+    "optional": [],
+    "js": "index.js",
+    "css": "style.css",
+    "author": "custom",
+    "version": "1.0.0",
+    "homePage": "https://nano-gpt.com"
+}
