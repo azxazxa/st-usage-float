@@ -44,12 +44,13 @@
             : `${hours}시간 ${mins}분 후 초기화`;
     }
 
-    function renderBar(label, quota) {
+    function renderBar(label, quota, limitOverride) {
         if (!quota) return '';
         const pctRaw = typeof quota.percentUsed === 'number' ? quota.percentUsed * 100 : 0;
         const pctClamped = Math.min(100, Math.max(0, pctRaw));
         const used = quota.used != null ? formatTokens(quota.used) : '-';
-        const limit = quota.limit != null ? formatTokens(quota.limit) : '-';
+        const limitVal = quota.limit != null ? quota.limit : limitOverride;
+        const limit = limitVal != null ? formatTokens(limitVal) : '-';
         const warnClass = pctRaw >= 80 ? 'uf-warn' : '';
         return `
             <div class="uf-row">
@@ -90,18 +91,26 @@
     throw new Error(`HTTP ${res.status}: ${errText}`);
 }
 
-            const data = await res.json();
+const data = await res.json();
             const limits = data.limits || {};
             const stateLabel = data.state || (data.active ? 'active' : 'inactive');
 
             let html = `<div class="uf-row"><span>구독 상태</span><strong>${stateLabel}</strong></div>`;
-            if (limits.dailyInputTokens) html += renderBar('일간 입력 토큰', limits.dailyInputTokens);
-            if (limits.weeklyInputTokens) html += renderBar('주간 입력 토큰', limits.weeklyInputTokens);
-            if (limits.dailyImages) html += renderBar('일간 이미지', limits.dailyImages);
-            if (limits.tokens) html += renderBar('전체 토큰 한도', limits.tokens);
+            if (data.dailyInputTokens) {
+                html += renderBar('일간 입력 토큰', data.dailyInputTokens, limits.dailyInputTokens);
+            }
+            if (data.weeklyInputTokens) {
+                html += renderBar('주간 입력 토큰', data.weeklyInputTokens, limits.weeklyInputTokens);
+            }
+            if (data.dailyImages) {
+                html += renderBar('일간 이미지', data.dailyImages, limits.dailyImages);
+            }
+            if (data.tokens) {
+                html += renderBar('전체 토큰 한도', data.tokens, limits.tokens);
+            }
 
-            if (!limits.dailyInputTokens && !limits.weeklyInputTokens && !limits.dailyImages && !limits.tokens) {
-                html += `<div class="uf-muted">표시할 구독 한도 정보가 없어.</div>`;
+            if (!data.dailyInputTokens && !data.weeklyInputTokens && !data.dailyImages && !data.tokens) {
+                html += `<div class="uf-muted">표시할 구독 한도 정보가 없어. 응답 구조를 확인해줘.</div>`;
             }
             container.innerHTML = html;
         } catch (err) {
