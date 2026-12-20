@@ -1,0 +1,162 @@
+/* 드래그 가능한 플로팅 버튼 */
+#uf-fab {
+    position: fixed;
+    right: 16px;
+    bottom: 110px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(28, 28, 34, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    z-index: 99990;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    backdrop-filter: blur(8px);
+}
+
+#uf-fab:active {
+    cursor: grabbing;
+    transform: scale(0.95);
+}
+
+/* 팝업 패널 */
+#uf-panel {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: min(320px, 90vw);
+    background: rgba(24, 24, 30, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 16px;
+    padding: 16px;
+    color: #f0f0f5;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+    z-index: 99991;
+    font-size: 13px;
+    backdrop-filter: blur(12px);
+    display: none;
+}
+
+#uf-panel.uf-open {
+    display: block;
+}
+
+.uf-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.uf-header-btns {
+    display: flex;
+    gap: 8px;
+}
+
+.uf-icon-btn {
+    background: rgba(255, 255, 255, 0.08);
+    border: none;
+    color: #fff;
+    border-radius: 8px;
+    width: 28px;
+    height: 28px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.uf-section {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+}
+
+.uf-section-title {
+    font-weight: 600;
+    font-size: 13px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.uf-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #cfcfd9;
+    margin: 4px 0;
+}
+
+.uf-bar-bg {
+    width: 100%;
+    height: 7px;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 4px 0 8px 0;
+}
+
+.uf-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #5ea1ff, #7b61ff);
+    border-radius: 4px;
+    transition: width 0.3s ease;
+}
+
+.uf-bar-fill.uf-warn {
+    background: linear-gradient(90deg, #ff9f43, #ff6b6b);
+}
+
+.uf-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(0, 0, 0, 0.35);
+    color: #fff;
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+.uf-btn {
+    width: 100%;
+    padding: 8px;
+    border-radius: 8px;
+    border: none;
+    background: #5ea1ff;
+    color: #fff;
+    font-weight: 600;
+    font-size: 12px;
+    margin-top: 8px;
+    cursor: pointer;
+}
+
+.uf-link-btn {
+    display: block;
+    text-align: center;
+    padding: 7px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    text-decoration: none;
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+.uf-muted {
+    font-size: 11px;
+    color: #9b9baa;
+}
