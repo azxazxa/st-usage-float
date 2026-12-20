@@ -1,62 +1,49 @@
-/* 드래그 가능한 플로팅 버튼 (기본 반투명, 누르거나 올릴 때 선명) */
+/* 드래그 가능한 플로팅 버튼 (안전 기본본 + 반투명) */
 #uf-fab {
-    position: fixed !important;
-    left: 20px !important;
-    top: 120px !important;
-    right: auto !important;
-    bottom: auto !important;
+    position: fixed;
+    right: 16px;
+    bottom: 110px;
     width: 44px;
     height: 44px;
     border-radius: 50%;
-    background: rgba(28, 28, 34, 0.9);
+    background: rgba(28, 28, 34, 0.85);
     border: 1px solid rgba(255, 255, 255, 0.25);
     color: #fff;
-    display: flex !important;
+    display: flex;
     align-items: center;
     justify-content: center;
     font-size: 18px;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
-    z-index: 2147483647 !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    z-index: 99990;
     opacity: 0.55;
     cursor: grab;
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
-    backdrop-filter: blur(8px);
-    transition: opacity 0.18s ease, transform 0.15s ease;
-}
-
-#uf-fab:hover,
-#uf-fab:active,
-#uf-fab.uf-active {
-    opacity: 1;
 }
 
 #uf-fab:active {
+    opacity: 1;
     cursor: grabbing;
-    transform: scale(0.95);
 }
 
-/* 팝업 패널 (아이콘 기준 동적 배치, transform 충돌 방지) */
+/* 팝업 패널 */
 #uf-panel {
-    position: fixed !important;
-    left: 16px;
-    top: 172px;
-    right: auto !important;
-    bottom: auto !important;
-    transform: none !important;
-    width: min(320px, calc(100vw - 32px));
-    max-height: calc(100vh - 32px);
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: min(320px, 90vw);
+    max-height: 85vh;
     overflow-y: auto;
     background: rgba(24, 24, 30, 0.96);
     border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 16px;
     padding: 16px;
     color: #f0f0f5;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
-    z-index: 2147483647 !important;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+    z-index: 99991;
     font-size: 13px;
-    backdrop-filter: blur(12px);
     display: none;
 }
 
