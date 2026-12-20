@@ -77,8 +77,7 @@
             : 'https://api.nano-gpt.com/api/subscription/v1/usage';
 
         // 실리태번 내장 CORS 프록시(/proxy/) 경유
-        const url = `/proxy/${encodeURIComponent(targetUrl)}`;
-
+        const url = `/proxy/${targetUrl}`;
         try {
             const res = await fetch(url, {
                 method: 'GET',
