@@ -1,20 +1,22 @@
 /* 드래그 가능한 플로팅 버튼 */
 #uf-fab {
-    position: fixed;
-    right: 16px;
-    bottom: 110px;
+    position: fixed !important;
+    left: 20px !important;
+    top: 120px !important;
+    right: auto !important;
+    bottom: auto !important;
     width: 44px;
     height: 44px;
     border-radius: 50%;
     background: rgba(28, 28, 34, 0.9);
     border: 1px solid rgba(255, 255, 255, 0.25);
     color: #fff;
-    display: flex;
+    display: flex !important;
     align-items: center;
     justify-content: center;
     font-size: 18px;
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
-    z-index: 2147483647;
+    z-index: 2147483647 !important;
     cursor: grab;
     touch-action: none;
     user-select: none;
